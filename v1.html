@@ -11,8 +11,6 @@
     :root {
       --brown: #756450;
       --gold: #D5B55A;
-      --wa: #25D366;
-      --wa-dark: #1da851;
       --bg: #0f172a;
       --card: #1e293b;
       --input-bg: #0f172a;
@@ -149,53 +147,102 @@
       background-size: 16px 16px;
       background-position: 0 0, 0 8px, 8px -8px, -8px 0;
     }
-    canvas {
+    /* Elemen img asli agar di iPhone bisa tekan-tahan -> Simpan ke Foto */
+    #previewImg {
       width: 100%;
       height: auto;
       display: block;
+      -webkit-touch-callout: default;
     }
-    .caption-preview {
-      margin-top: 12px;
-      padding: 10px 12px;
-      border-radius: 8px;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid #1e293b;
-      font-size: 0.82rem;
-      color: #cbd5e1;
-      word-break: break-word;
+    .ios-hint {
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: #94a3b8;
     }
-    .caption-preview span {
-      color: var(--muted);
+    /* Kotak Template Teks Siap Salin */
+    .copy-box {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+    }
+    .copy-box-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .copy-box-header span {
+      font-size: 0.8rem;
       font-weight: 700;
-      margin-right: 6px;
+      color: var(--muted);
+    }
+    .copy-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    @media (max-width: 600px) {
+      .copy-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+    .copy-text-display {
+      flex: 1;
+      padding: 11px 14px;
+      border-radius: 8px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #f8fafc;
+      font-size: 0.9rem;
+      word-break: break-word;
+      user-select: all;
+    }
+    .btn-copy {
+      padding: 11px 18px;
+      border: 1px solid rgba(213, 181, 90, 0.45);
+      border-radius: 8px;
+      background: rgba(213, 181, 90, 0.14);
+      color: var(--gold);
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s;
+    }
+    .btn-copy:hover {
+      background: rgba(213, 181, 90, 0.25);
+    }
+    .btn-copy.copied {
+      background: #16a34a;
+      border-color: #16a34a;
+      color: #ffffff;
     }
     .actions {
       display: flex;
       gap: 12px;
       flex-wrap: wrap;
     }
-    .btn-wa {
+    .btn-primary {
       flex: 1;
       min-width: 240px;
       padding: 15px 22px;
       border: none;
       border-radius: 12px;
-      background: linear-gradient(135deg, var(--wa), var(--wa-dark));
-      color: #052e16;
+      background: linear-gradient(135deg, #D5B55A, #bfa045);
+      color: #0f172a;
       font-size: 1rem;
       font-weight: 800;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
       transition: transform 0.15s, filter 0.15s;
     }
-    .btn-wa:hover {
+    .btn-primary:hover {
       filter: brightness(1.06);
       transform: translateY(-1px);
     }
-    .btn-wa:active {
+    .btn-primary:active {
       transform: translateY(0);
     }
     .btn-secondary {
@@ -203,18 +250,14 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       background: #0f172a;
-      color: #e2e8f0;
+      color: var(--muted);
       font-size: 0.9rem;
       font-weight: 700;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
     }
     .btn-secondary:hover {
+      color: #fff;
       border-color: #64748b;
-      background: #162033;
     }
     .status-note {
       margin-top: 12px;
@@ -268,24 +311,32 @@
         <span class="line-indicator" id="lineModeInfo">Posisi Judul: 2 Baris (Rata Atas)</span>
       </div>
       <div class="canvas-wrapper">
-        <canvas id="cgCanvas" width="1920" height="215"></canvas>
+        <!-- Canvas tersembunyi untuk render, hasilnya langsung ditampilkan ke <img> -->
+        <canvas id="cgCanvas" width="1920" height="215" class="hidden"></canvas>
+        <img id="previewImg" alt="Preview CG Pengajian" />
       </div>
-      <div class="caption-preview">
-        <span>Teks WA:</span>
-        <code id="captionPreviewText">Ibadah bukan Sekadar Kewajiban, tapi Surat Cinta dari Allah || Ustadz Drs. M. Ghozali, M.Si.</code>
+      <div class="ios-hint" id="iosHint">
+        Tips iPhone: Klik tombol <b>Simpan ke Foto</b> di bawah lalu pilih <b>"Simpan Gambar"</b>, atau tekan &amp; tahan gambar di atas &rarr; <b>Simpan ke Foto</b>.
       </div>
     </div>
 
-    <!-- Tombol CTA Kirim ke WhatsApp -->
+    <!-- Template Teks Siap Salin -->
+    <div class="copy-box">
+      <div class="copy-box-header">
+        <span>Template Teks Siap Salin (Judul || Ustadz)</span>
+      </div>
+      <div class="copy-row">
+        <div class="copy-text-display" id="templateTextOutput">
+          Ibadah bukan Sekadar Kewajiban, tapi Surat Cinta dari Allah || Ustadz Drs. M. Ghozali, M.Si.
+        </div>
+        <button type="button" class="btn-copy" id="copyTextBtn">Salin Teks</button>
+      </div>
+    </div>
+
+    <!-- Tombol CTA Download / Simpan ke Foto -->
     <div class="actions">
-      <button class="btn-wa" id="whatsappBtn">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.758.459 3.475 1.331 4.988L2 22l5.184-1.359a9.93 9.93 0 0 0 4.847 1.259h.004c5.515 0 9.969-4.453 9.969-9.969A9.91 9.91 0 0 0 19.08 4.92 9.903 9.903 0 0 0 12.031 2zm5.822 14.273c-.246.693-1.434 1.326-1.992 1.408-.508.076-1.152.108-1.859-.117-.428-.136-.979-.318-1.684-.623-2.963-1.279-4.898-4.262-5.047-4.459-.148-.197-1.205-1.604-1.205-3.059 0-1.455.762-2.17 1.033-2.467.271-.297.592-.371.789-.371.197 0 .395.002.568.01.182.009.426-.069.666.508.246.592.838 2.047.912 2.195.074.148.123.321.025.518-.099.197-.148.321-.296.493-.148.173-.312.386-.445.518-.148.148-.302.309-.13.605.173.296.767 1.265 1.647 2.049 1.132 1.009 2.086 1.322 2.382 1.47.296.148.469.123.642-.074.173-.197.74-.863.938-1.159.197-.296.395-.247.666-.148.271.099 1.727.814 2.023.962.296.148.493.222.567.345.074.124.074.716-.172 1.409z"/>
-        </svg>
-        Kirim ke WhatsApp
-      </button>
-      <button class="btn-secondary" id="downloadBtn" title="Simpan file PNG ke perangkat">Download PNG</button>
-      <button class="btn-secondary" id="resetBtn" title="Kosongkan judul">Reset</button>
+      <button type="button" class="btn-primary" id="downloadBtn">Simpan ke Foto / Download PNG</button>
+      <button type="button" class="btn-secondary" id="resetBtn" title="Kosongkan judul">Reset Judul</button>
     </div>
 
     <div id="statusNote" class="status-note hidden"></div>
@@ -293,7 +344,7 @@
 
   <script>
     // =========================================================================
-    // 1. DAFTAR NAMA USTADZ & NOMOR WHATSAPP TUJUAN
+    // 1. DAFTAR NAMA USTADZ (Silakan tambah/edit nama ustadz di sini)
     // =========================================================================
     const DAFTAR_USTADZ = [
       "Ustadz Drs. M. Ghozali, M.Si.",
@@ -301,9 +352,6 @@
       "Ustadz Drs. Nur Khozin",
       "dr. Udi Suhono, Sp.B., FINACS"
     ];
-
-    // Nomor WhatsApp tujuan (format 628xxx tanpa +, spasi, atau tanda strip)
-    const WA_TUJUAN = "6282342606742";
 
     // =========================================================================
     // 2. KONFIGURASI POSISI TEKS SESUAI PROPORSI TEMPLATE BARU
@@ -321,17 +369,25 @@
 
     const canvas = document.getElementById('cgCanvas');
     const ctx = canvas.getContext('2d');
+    const previewImg = document.getElementById('previewImg');
     const ustadzSelect = document.getElementById('ustadzSelect');
     const customUstadzWrap = document.getElementById('customUstadzWrap');
     const customUstadzInput = document.getElementById('customUstadzInput');
     const judulInput = document.getElementById('judulInput');
-    const whatsappBtn = document.getElementById('whatsappBtn');
+    const templateTextOutput = document.getElementById('templateTextOutput');
+    const copyTextBtn = document.getElementById('copyTextBtn');
     const downloadBtn = document.getElementById('downloadBtn');
     const resetBtn = document.getElementById('resetBtn');
     const templateStatus = document.getElementById('templateStatus');
     const lineModeInfo = document.getElementById('lineModeInfo');
-    const captionPreviewText = document.getElementById('captionPreviewText');
     const statusNote = document.getElementById('statusNote');
+
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+    if (isIOS) {
+      downloadBtn.textContent = 'Simpan ke Foto (iPhone)';
+    }
 
     function initDropdown() {
       DAFTAR_USTADZ.forEach((nama) => {
@@ -366,13 +422,13 @@
 
     templateImg.src = 'template-cg.png';
 
-    function getFormValues() {
+    function getCurrentData() {
       const judul = judulInput.value.trim() || 'Judul Pengajian';
       const ustadz = ustadzSelect.value === '__CUSTOM__'
         ? (customUstadzInput.value.trim() || 'Nama Ustadz')
         : ustadzSelect.value;
-      const caption = `${judul} || ${ustadz}`;
-      return { judul, ustadz, caption };
+      const formattedText = `${judul} || ${ustadz}`;
+      return { judul, ustadz, formattedText };
     }
 
     function wrapTextLines(text, maxWidth, fontSize) {
@@ -438,9 +494,10 @@
 
       const startX = W * LAYOUT.startXRatio;
       const maxWidth = W * LAYOUT.maxWidthRatio;
-      const { judul, ustadz, caption } = getFormValues();
+      const { judul, ustadz, formattedText } = getCurrentData();
 
-      captionPreviewText.textContent = caption;
+      // Update kotak template teks siap salin
+      templateTextOutput.textContent = formattedText;
 
       // 1. Render Judul Pengajian
       let judulFontSize = Math.round(H * LAYOUT.judulBaseFontRatio);
@@ -473,6 +530,15 @@
         Math.round(H * LAYOUT.ustadzBaseFontRatio),
         '#000000'
       );
+
+      // Sinkronkan hasil canvas ke elemen <img> agar bisa tekan-tahan -> Simpan ke Foto di iPhone
+      try {
+        previewImg.src = canvas.toDataURL('image/png');
+      } catch (e) {
+        // Fallback jika dijalankan lokal tanpa server
+        canvas.classList.remove('hidden');
+        previewImg.classList.add('hidden');
+      }
     }
 
     function showStatus(msg) {
@@ -480,13 +546,7 @@
       statusNote.classList.remove('hidden');
     }
 
-    function downloadPngFile(slug) {
-      const link = document.createElement('a');
-      link.download = `CG-${slug}.png`;
-      link.href = canvas.toDataURL('image/png');
-      link.click();
-    }
-
+    // Event listeners input
     ustadzSelect.addEventListener('change', () => {
       if (ustadzSelect.value === '__CUSTOM__') {
         customUstadzWrap.classList.remove('hidden');
@@ -507,69 +567,66 @@
       renderCG();
     });
 
-    downloadBtn.addEventListener('click', () => {
-      renderCG();
-      const { ustadz } = getFormValues();
-      const slug = ustadz.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+    // Tombol Salin Teks Template
+    copyTextBtn.addEventListener('click', async () => {
+      const { formattedText } = getCurrentData();
       try {
-        downloadPngFile(slug || 'pengajian');
+        await navigator.clipboard.writeText(formattedText);
       } catch (err) {
-        alert('Jalankan lewat link GitHub Pages agar file dapat diunduh.');
+        // Fallback salin teks untuk browser lama / webview
+        const tempArea = document.createElement('textarea');
+        tempArea.value = formattedText;
+        tempArea.style.position = 'fixed';
+        tempArea.style.opacity = '0';
+        document.body.appendChild(tempArea);
+        tempArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempArea);
       }
+
+      copyTextBtn.textContent = 'Tersalin!';
+      copyTextBtn.classList.add('copied');
+      setTimeout(() => {
+        copyTextBtn.textContent = 'Salin Teks';
+        copyTextBtn.classList.remove('copied');
+      }, 1800);
     });
 
-    // CTA Utama: Kirim Gambar + Teks ke WhatsApp Tujuan
-    whatsappBtn.addEventListener('click', async () => {
+    // Tombol Simpan ke Foto (iPhone) / Download PNG (Desktop & Android)
+    downloadBtn.addEventListener('click', async () => {
       renderCG();
-      const { ustadz, caption } = getFormValues();
-      const slug = ustadz.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'pengajian';
+      const { ustadz } = getCurrentData();
+      const slug = ustadz
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/(^-|-$)/g, '') || 'pengajian';
+      const filename = `CG-${slug}.png`;
 
       try {
-        const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
-        if (!blob) throw new Error('Gagal membuat gambar PNG');
-
-        const file = new File([blob], `CG-${slug}.png`, { type: 'image/png' });
-
-        // 1. Mode HP (Android / iOS): Share gambar + teks lewat menu Share HP
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(caption).catch(() => {});
+        // Khusus iPhone / iPad: gunakan iOS Share Sheet agar muncul opsi "Simpan Gambar" langsung ke Foto
+        if (isIOS) {
+          const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+          if (blob) {
+            const file = new File([blob], filename, { type: 'image/png' });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              await navigator.share({ files: [file] });
+              showStatus('Pilih "Simpan Gambar" pada menu iOS agar langsung masuk ke galeri Foto.');
+              return;
+            }
           }
-
-          await navigator.share({
-            files: [file],
-            text: caption
-          });
-          showStatus('Berhasil membuka menu kirim WhatsApp! (Teks caption juga tersalin di clipboard)');
+          // Fallback jika dibuka dari in-app browser (seperti WA browser)
+          showStatus('Tekan & tahan gambar preview di atas selama 1 detik, lalu pilih "Simpan ke Foto".');
           return;
         }
 
-        // 2. Mode Laptop / Desktop: Download PNG + salin gambar ke clipboard + buka chat WA tujuan
-        downloadPngFile(slug);
-
-        let copiedImage = false;
-        if (navigator.clipboard && window.ClipboardItem) {
-          try {
-            await navigator.clipboard.write([
-              new ClipboardItem({ 'image/png': blob })
-            ]);
-            copiedImage = true;
-          } catch (e) {
-            copiedImage = false;
-          }
-        }
-
-        const waUrl = `https://wa.me/${WA_TUJUAN}?text=${encodeURIComponent(caption)}`;
-        window.open(waUrl, '_blank', 'noopener');
-
-        showStatus(
-          copiedImage
-            ? 'Chat WA tujuan dibuka dengan teks siap kirim! Gambar CG juga tersalin — tinggal tekan Ctrl+V.'
-            : 'Chat WA tujuan dibuka dengan teks siap kirim & file PNG sudah terunduh — tinggal lampirkan filenya.'
-        );
+        // Desktop & Android: langsung download PNG
+        const link = document.createElement('a');
+        link.download = filename;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
       } catch (err) {
         if (err && err.name === 'AbortError') return;
-        alert('Gagal memproses gambar. Pastikan website dibuka melalui link GitHub Pages (HTTPS).');
+        showStatus('Tekan & tahan gambar preview di atas, lalu pilih "Simpan ke Foto".');
       }
     });
 
