@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generator CG Pengajian - Pemuda Masjid Al-Falah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --brown: #756450;
+      --gold: #D5B55A;
+      --wa: #25D366;
+      --wa-dark: #1da851;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --input-bg: #0f172a;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * {
+      box-sizing: border-box;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    body {
+      margin: 0;
+      padding: 24px 16px;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+    .container {
+      width: 100%;
+      max-width: 980px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 1.3rem;
+      font-weight: 800;
+    }
+    .header p {
+      margin: 4px 0 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .badge {
+      background: rgba(213, 181, 90, 0.15);
+      color: var(--gold);
+      border: 1px solid rgba(213, 181, 90, 0.35);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 720px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #e2e8f0;
+    }
+    select, input[type="text"] {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: #ffffff;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    select:focus, input[type="text"]:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(213, 181, 90, 0.18);
+    }
+    .custom-wrap {
+      margin-top: 10px;
+      animation: fadeIn 0.18s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .hidden {
+      display: none !important;
+    }
+    .preview-card {
+      background: #0b1120;
+      border: 1px dashed #475569;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .preview-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .line-indicator {
+      color: #38bdf8;
+      font-weight: 700;
+    }
+    .canvas-wrapper {
+      width: 100%;
+      border-radius: 6px;
+      overflow: hidden;
+      background-image:
+        linear-gradient(45deg, #1e293b 25%, transparent 25%),
+        linear-gradient(-45deg, #1e293b 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #1e293b 75%),
+        linear-gradient(-45deg, transparent 75%, #1e293b 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    }
+    canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .caption-preview {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid #1e293b;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      word-break: break-word;
+    }
+    .caption-preview span {
+      color: var(--muted);
+      font-weight: 700;
+      margin-right: 6px;
+    }
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .btn-wa {
+      flex: 1;
+      min-width: 240px;
+      padding: 15px 22px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--wa), var(--wa-dark));
+      color: #052e16;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: transform 0.15s, filter 0.15s;
+    }
+    .btn-wa:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+    .btn-wa:active {
+      transform: translateY(0);
+    }
+    .btn-secondary {
+      padding: 15px 18px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-secondary:hover {
+      border-color: #64748b;
+      background: #162033;
+    }
+    .status-note {
+      margin-top: 12px;
+      font-size: 0.82rem;
+      color: #38bdf8;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>Generator CG Live Pengajian</h1>
+        <p>Pemuda Masjid Al-Falah — Binagriya Pekalongan</p>
+      </div>
+      <span class="badge" id="templateStatus">Memuat template-cg.png...</span>
+    </div>
+
+    <div class="form-grid">
+      <!-- Kolom Kiri: Pilihan Ustadz -->
+      <div>
+        <label for="ustadzSelect">Nama Pemateri / Ustadz</label>
+        <select id="ustadzSelect"></select>
+
+        <div id="customUstadzWrap" class="custom-wrap hidden">
+          <input
+            type="text"
+            id="customUstadzInput"
+            placeholder="Ketik nama & gelar ustadz (contoh: Ustadz Fulan, Lc.)"
+          />
+        </div>
+      </div>
+
+      <!-- Kolom Kanan: Input Judul Pengajian -->
+      <div>
+        <label for="judulInput">Judul Pengajian</label>
+        <input
+          type="text"
+          id="judulInput"
+          value="Ibadah bukan Sekadar Kewajiban, tapi Surat Cinta dari Allah"
+          placeholder="Masukkan judul kajian..."
+        />
+      </div>
+    </div>
+
+    <!-- Area Live Preview -->
+    <div class="preview-card">
+      <div class="preview-meta">
+        <span>Preview Hasil Akhir (PNG Resolusi Asli)</span>
+        <span class="line-indicator" id="lineModeInfo">Posisi Judul: 2 Baris (Rata Atas)</span>
+      </div>
+      <div class="canvas-wrapper">
+        <canvas id="cgCanvas" width="1920" height="215"></canvas>
+      </div>
+      <div class="caption-preview">
+        <span>Teks WA:</span>
+        <code id="captionPreviewText">Ibadah bukan Sekadar Kewajiban, tapi Surat Cinta dari Allah || Ustadz Drs. M. Ghozali, M.Si.</code>
+      </div>
+    </div>
+
+    <!-- Tombol CTA Kirim ke WhatsApp -->
+    <div class="actions">
+      <button class="btn-wa" id="whatsappBtn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.758.459 3.475 1.331 4.988L2 22l5.184-1.359a9.93 9.93 0 0 0 4.847 1.259h.004c5.515 0 9.969-4.453 9.969-9.969A9.91 9.91 0 0 0 19.08 4.92 9.903 9.903 0 0 0 12.031 2zm5.822 14.273c-.246.693-1.434 1.326-1.992 1.408-.508.076-1.152.108-1.859-.117-.428-.136-.979-.318-1.684-.623-2.963-1.279-4.898-4.262-5.047-4.459-.148-.197-1.205-1.604-1.205-3.059 0-1.455.762-2.17 1.033-2.467.271-.297.592-.371.789-.371.197 0 .395.002.568.01.182.009.426-.069.666.508.246.592.838 2.047.912 2.195.074.148.123.321.025.518-.099.197-.148.321-.296.493-.148.173-.312.386-.445.518-.148.148-.302.309-.13.605.173.296.767 1.265 1.647 2.049 1.132 1.009 2.086 1.322 2.382 1.47.296.148.469.123.642-.074.173-.197.74-.863.938-1.159.197-.296.395-.247.666-.148.271.099 1.727.814 2.023.962.296.148.493.222.567.345.074.124.074.716-.172 1.409z"/>
+        </svg>
+        Kirim ke WhatsApp
+      </button>
+      <button class="btn-secondary" id="downloadBtn" title="Simpan file PNG ke perangkat">Download PNG</button>
+      <button class="btn-secondary" id="resetBtn" title="Kosongkan judul">Reset</button>
+    </div>
+
+    <div id="statusNote" class="status-note hidden"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DAFTAR NAMA USTADZ & NOMOR WHATSAPP TUJUAN
+    // =========================================================================
+    const DAFTAR_USTADZ = [
+      "Ustadz Drs. M. Ghozali, M.Si.",
+      "Ustadz Dr. Ibnu Sholih, M.A., M.P.I., M.H.",
+      "Ustadz Drs. Nur Khozin",
+      "dr. Udi Suhono, Sp.B., FINACS"
+    ];
+
+    // Nomor WhatsApp tujuan (format 628xxx tanpa +, spasi, atau tanda strip)
+    const WA_TUJUAN = "6282342606742";
+
+    // =========================================================================
+    // 2. KONFIGURASI POSISI TEKS SESUAI PROPORSI TEMPLATE BARU
+    // =========================================================================
+    const LAYOUT = {
+      startXRatio: 0.285,
+      maxWidthRatio: 0.685,
+      judulBaseFontRatio: 0.215,
+      judul1LineCenterY: 0.34,
+      judul2LineTopY: 0.215,
+      judul2LineBottomY: 0.485,
+      ustadzBaseFontRatio: 0.195,
+      ustadzCenterY: 0.84
+    };
+
+    const canvas = document.getElementById('cgCanvas');
+    const ctx = canvas.getContext('2d');
+    const ustadzSelect = document.getElementById('ustadzSelect');
+    const customUstadzWrap = document.getElementById('customUstadzWrap');
+    const customUstadzInput = document.getElementById('customUstadzInput');
+    const judulInput = document.getElementById('judulInput');
+    const whatsappBtn = document.getElementById('whatsappBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const templateStatus = document.getElementById('templateStatus');
+    const lineModeInfo = document.getElementById('lineModeInfo');
+    const captionPreviewText = document.getElementById('captionPreviewText');
+    const statusNote = document.getElementById('statusNote');
+
+    function initDropdown() {
+      DAFTAR_USTADZ.forEach((nama) => {
+        const opt = document.createElement('option');
+        opt.value = nama;
+        opt.textContent = nama;
+        ustadzSelect.appendChild(opt);
+      });
+
+      const customOpt = document.createElement('option');
+      customOpt.value = '__CUSTOM__';
+      customOpt.textContent = 'Input Custom (Masukkan Nama Ustadz Sendiri)...';
+      ustadzSelect.appendChild(customOpt);
+    }
+
+    const templateImg = new Image();
+    let templateReady = false;
+
+    templateImg.onload = () => {
+      templateReady = true;
+      canvas.width = templateImg.naturalWidth;
+      canvas.height = templateImg.naturalHeight;
+      templateStatus.textContent = `Template Aktif (${canvas.width}×${canvas.height}px)`;
+      renderCG();
+    };
+
+    templateImg.onerror = () => {
+      templateReady = false;
+      templateStatus.textContent = 'Preview Desain (Upload template-cg.png ke GitHub)';
+      renderCG();
+    };
+
+    templateImg.src = 'template-cg.png';
+
+    function getFormValues() {
+      const judul = judulInput.value.trim() || 'Judul Pengajian';
+      const ustadz = ustadzSelect.value === '__CUSTOM__'
+        ? (customUstadzInput.value.trim() || 'Nama Ustadz')
+        : ustadzSelect.value;
+      const caption = `${judul} || ${ustadz}`;
+      return { judul, ustadz, caption };
+    }
+
+    function wrapTextLines(text, maxWidth, fontSize) {
+      ctx.font = `700 ${fontSize}px "Plus Jakarta Sans", Arial, sans-serif`;
+      const words = text.split(/\s+/).filter(Boolean);
+      if (words.length === 0) return [''];
+
+      const lines = [];
+      let currentLine = words[0];
+
+      for (let i = 1; i < words.length; i++) {
+        const testLine = currentLine + ' ' + words[i];
+        if (ctx.measureText(testLine).width <= maxWidth) {
+          currentLine = testLine;
+        } else {
+          lines.push(currentLine);
+          currentLine = words[i];
+        }
+      }
+      lines.push(currentLine);
+      return lines;
+    }
+
+    function drawSingleLineFitted(text, x, y, maxWidth, baseFontSize, color) {
+      let fontSize = baseFontSize;
+      ctx.font = `700 ${fontSize}px "Plus Jakarta Sans", Arial, sans-serif`;
+
+      while (ctx.measureText(text).width > maxWidth && fontSize > 14) {
+        fontSize -= 1;
+        ctx.font = `700 ${fontSize}px "Plus Jakarta Sans", Arial, sans-serif`;
+      }
+
+      ctx.fillStyle = color;
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, x, y);
+    }
+
+    function renderCG() {
+      const W = canvas.width;
+      const H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      if (templateReady) {
+        ctx.drawImage(templateImg, 0, 0, W, H);
+      } else {
+        const splitX = W * 0.264;
+        const splitY = H * 0.675;
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, splitX, H);
+
+        ctx.fillStyle = '#756450';
+        ctx.fillRect(splitX, 0, W - splitX, splitY);
+
+        ctx.fillStyle = '#D5B55A';
+        ctx.fillRect(splitX, splitY, W - splitX, H - splitY);
+
+        ctx.fillStyle = '#756450';
+        ctx.font = `800 ${Math.round(H * 0.14)}px "Plus Jakarta Sans", serif`;
+        ctx.textBaseline = 'middle';
+        ctx.fillText('AL-FALAH', W * 0.065, H * 0.5);
+      }
+
+      const startX = W * LAYOUT.startXRatio;
+      const maxWidth = W * LAYOUT.maxWidthRatio;
+      const { judul, ustadz, caption } = getFormValues();
+
+      captionPreviewText.textContent = caption;
+
+      // 1. Render Judul Pengajian
+      let judulFontSize = Math.round(H * LAYOUT.judulBaseFontRatio);
+      let lines = wrapTextLines(judul, maxWidth, judulFontSize);
+
+      while (lines.length > 2 && judulFontSize > 16) {
+        judulFontSize -= 1;
+        lines = wrapTextLines(judul, maxWidth, judulFontSize);
+      }
+
+      ctx.font = `700 ${judulFontSize}px "Plus Jakarta Sans", Arial, sans-serif`;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.textBaseline = 'middle';
+
+      if (lines.length === 1) {
+        ctx.fillText(lines[0], startX, H * LAYOUT.judul1LineCenterY);
+        lineModeInfo.textContent = 'Posisi Judul: 1 Baris (Tengah Vertikal)';
+      } else {
+        ctx.fillText(lines[0], startX, H * LAYOUT.judul2LineTopY);
+        ctx.fillText(lines[1], startX, H * LAYOUT.judul2LineBottomY);
+        lineModeInfo.textContent = 'Posisi Judul: 2 Baris (Mulai dari Atas)';
+      }
+
+      // 2. Render Nama Ustadz
+      drawSingleLineFitted(
+        ustadz,
+        startX,
+        H * LAYOUT.ustadzCenterY,
+        maxWidth,
+        Math.round(H * LAYOUT.ustadzBaseFontRatio),
+        '#000000'
+      );
+    }
+
+    function showStatus(msg) {
+      statusNote.textContent = msg;
+      statusNote.classList.remove('hidden');
+    }
+
+    function downloadPngFile(slug) {
+      const link = document.createElement('a');
+      link.download = `CG-${slug}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    ustadzSelect.addEventListener('change', () => {
+      if (ustadzSelect.value === '__CUSTOM__') {
+        customUstadzWrap.classList.remove('hidden');
+        customUstadzInput.focus();
+      } else {
+        customUstadzWrap.classList.add('hidden');
+      }
+      renderCG();
+    });
+
+    customUstadzInput.addEventListener('input', renderCG);
+    judulInput.addEventListener('input', renderCG);
+
+    resetBtn.addEventListener('click', () => {
+      judulInput.value = '';
+      judulInput.focus();
+      statusNote.classList.add('hidden');
+      renderCG();
+    });
+
+    downloadBtn.addEventListener('click', () => {
+      renderCG();
+      const { ustadz } = getFormValues();
+      const slug = ustadz.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+      try {
+        downloadPngFile(slug || 'pengajian');
+      } catch (err) {
+        alert('Jalankan lewat link GitHub Pages agar file dapat diunduh.');
+      }
+    });
+
+    // CTA Utama: Kirim Gambar + Teks ke WhatsApp Tujuan
+    whatsappBtn.addEventListener('click', async () => {
+      renderCG();
+      const { ustadz, caption } = getFormValues();
+      const slug = ustadz.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'pengajian';
+
+      try {
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+        if (!blob) throw new Error('Gagal membuat gambar PNG');
+
+        const file = new File([blob], `CG-${slug}.png`, { type: 'image/png' });
+
+        // 1. Mode HP (Android / iOS): Share gambar + teks lewat menu Share HP
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(caption).catch(() => {});
+          }
+
+          await navigator.share({
+            files: [file],
+            text: caption
+          });
+          showStatus('Berhasil membuka menu kirim WhatsApp! (Teks caption juga tersalin di clipboard)');
+          return;
+        }
+
+        // 2. Mode Laptop / Desktop: Download PNG + salin gambar ke clipboard + buka chat WA tujuan
+        downloadPngFile(slug);
+
+        let copiedImage = false;
+        if (navigator.clipboard && window.ClipboardItem) {
+          try {
+            await navigator.clipboard.write([
+              new ClipboardItem({ 'image/png': blob })
+            ]);
+            copiedImage = true;
+          } catch (e) {
+            copiedImage = false;
+          }
+        }
+
+        const waUrl = `https://wa.me/${WA_TUJUAN}?text=${encodeURIComponent(caption)}`;
+        window.open(waUrl, '_blank', 'noopener');
+
+        showStatus(
+          copiedImage
+            ? 'Chat WA tujuan dibuka dengan teks siap kirim! Gambar CG juga tersalin — tinggal tekan Ctrl+V.'
+            : 'Chat WA tujuan dibuka dengan teks siap kirim & file PNG sudah terunduh — tinggal lampirkan filenya.'
+        );
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        alert('Gagal memproses gambar. Pastikan website dibuka melalui link GitHub Pages (HTTPS).');
+      }
+    });
+
+    initDropdown();
+    document.fonts.ready.then(renderCG);
+  </script>
+</body>
+</html>
